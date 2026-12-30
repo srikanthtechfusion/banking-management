@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS account_number_sequence (
 ) ENGINE=InnoDB;
 
 INSERT INTO account_number_sequence (sequence_name, next_number)
-VALUES ('ACCOUNT', 1000000000)
+VALUES ('ACCOUNT', 100000000000)
 ON DUPLICATE KEY UPDATE sequence_name = sequence_name;
 
 -- Relationship summary:

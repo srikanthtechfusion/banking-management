@@ -20,7 +20,7 @@ import com.banking.service.TransactionService;
 import com.banking.service.UserService;
 import com.banking.util.DatabaseConnection;
 
-public class Main {
+public class BmsConsoleApplication {
 
 	private static User currentUser = null;
 
