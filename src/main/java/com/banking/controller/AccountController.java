@@ -56,24 +56,6 @@ public class AccountController {
 		}
 	}
 
-	public void getAccountById() {
-
-		try {
-			Long accountId = ConsoleUtil.readLong(scanner, "Enter account ID: ");
-
-			Optional<Account> account = accountService.getAccountById(accountId);
-
-			if (account.isPresent()) {
-				System.out.println(account.get());
-			} else {
-				System.out.println("Account not found.");
-			}
-
-		} catch (Exception exception) {
-			System.out.println("Unable to retrieve account: " + exception.getMessage());
-		}
-	}
-
 	public void getAccountByNumber(Long userId) {
 
 		try {
@@ -110,6 +92,25 @@ public class AccountController {
 		}
 	}
 
+	public void getAccountById() {
+
+		try {
+			System.out.println("\n----- Account Details (Admin) -----");
+			Long accountId = ConsoleUtil.readLong(scanner, "Enter account ID: ");
+
+			Optional<Account> account = accountService.getAccountById(accountId);
+
+			if (account.isPresent()) {
+				printAdminAccountTable(List.of(account.get()));
+			} else {
+				System.out.println("Account not found.");
+			}
+
+		} catch (Exception exception) {
+			System.out.println("Unable to retrieve account: " + exception.getMessage());
+		}
+	}
+
 	public void getAllAccounts() {
 
 		try {
@@ -122,11 +123,25 @@ public class AccountController {
 				return;
 			}
 
-			accounts.forEach(System.out::println);
+			printAdminAccountTable(accounts);
 
 		} catch (Exception exception) {
 			System.out.println("Unable to retrieve accounts: " + exception.getMessage());
 		}
+	}
+
+	private void printAdminAccountTable(List<Account> accounts) {
+		String border = "-----------------------------------------------------------------------------------------------";
+		System.out.println(border);
+		System.out.printf("%-10s | %-8s | %-16s | %-10s | %-15s | %-10s%n", "ACCOUNT ID", "USER ID", "ACCOUNT NUMBER",
+				"TYPE", "BALANCE", "STATUS");
+		System.out.println(border);
+
+		for (Account acc : accounts) {
+			System.out.printf("%-10d | %-8d | %-16s | %-10s | %15s | %-10s%n", acc.getAccountId(), acc.getUserId(),
+					acc.getAccountNumber(), acc.getAccountType(), String.format("₹%,.2f", acc.getBalance()), acc.getStatus());
+		}
+		System.out.println(border);
 	}
 
 	public void freezeAccount() {
