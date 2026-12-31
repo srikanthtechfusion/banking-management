@@ -1,5 +1,7 @@
 package com.banking.controller;
 
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -8,6 +10,8 @@ import com.banking.service.UserService;
 import com.banking.util.ConsoleUtil;
 
 public class UserController {
+
+	private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
 	private final UserService userService;
 	private final Scanner scanner;
@@ -73,7 +77,7 @@ public class UserController {
 			Optional<User> user = userService.getUserById(userId);
 
 			if (user.isPresent()) {
-				System.out.println(user.get());
+				printUserDetails(user.get());
 			} else {
 				System.out.println("User not found.");
 			}
@@ -88,10 +92,50 @@ public class UserController {
 		try {
 			System.out.println("\n----- All Registered Users -----");
 
-			userService.getAllUsers().forEach(System.out::println);
+			List<User> users = userService.getAllUsers();
+
+			if (users.isEmpty()) {
+				System.out.println("No registered users found.");
+				return;
+			}
+
+			printUserTable(users);
 
 		} catch (Exception exception) {
 			System.out.println("Unable to retrieve users: " + exception.getMessage());
 		}
+	}
+
+	private void printUserDetails(User user) {
+		String joinedDate = user.getCreatedAt() != null ? user.getCreatedAt().format(DATE_FORMATTER) : "N/A";
+
+		System.out.println("----------------------------------------");
+		System.out.printf("User ID        : %d%n", user.getUserId());
+		System.out.printf("Full Name      : %s%n", user.getFullName());
+		System.out.printf("Email          : %s%n", user.getEmail());
+		System.out.printf("Mobile Number  : %s%n", user.getMobileNumber());
+		System.out.printf("Role           : %s%n", user.getRole());
+		System.out.printf("Status         : %s%n", user.getStatus());
+		System.out.printf("Registered On  : %s%n", joinedDate);
+		System.out.println("----------------------------------------");
+	}
+
+	private void printUserTable(List<User> users) {
+		String border = "------------------------------------------------------------------------------------------------------------";
+		System.out.println(border);
+		System.out.printf("%-8s | %-22s | %-28s | %-15s | %-10s | %-10s%n",
+				"USER ID", "FULL NAME", "EMAIL", "MOBILE", "ROLE", "STATUS");
+		System.out.println(border);
+
+		for (User user : users) {
+			System.out.printf("%-8d | %-22s | %-28s | %-15s | %-10s | %-10s%n",
+					user.getUserId(),
+					user.getFullName(),
+					user.getEmail(),
+					user.getMobileNumber(),
+					user.getRole(),
+					user.getStatus());
+		}
+		System.out.println(border);
 	}
 }
